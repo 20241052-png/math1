@@ -1,0 +1,17 @@
+{
+  "name": "reverse-teacher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "거꾸로 선생님: 5학년 혼합 계산 오류 찾기 웹앱",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1"
+  }
+}

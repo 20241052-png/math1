@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>거꾸로 선생님</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one grid-paper notebook page. 별이's worked lines are tappable rows; the red pen mark is the only loud thing on the page. */
+:root {
+  color-scheme: light;
+  --bg: #edf1f6;
+  --paper: #fbfcfe;
+  --grid: #e1e9f2;
+  --ink: #1a2740;
+  --ink-soft: #52627c;
+  --accent: #2c5fd1;
+  --accent-ink: #ffffff;
+  --tint: #e4edff;
+  --pen: #d4372b;
+  --pen-tint: #fde9e6;
+  --ok: #17825a;
+  --ok-tint: #e1f4ec;
+  --rule: #c5d2e0;
+  --f-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16211f;
+    --paper: #1f2d2a;
+    --grid: #2a3b37;
+    --ink: #eaf1ec;
+    --ink-soft: #a2b5ad;
+    --accent: #8db7ff;
+    --accent-ink: #0f1c2e;
+    --tint: #26364d;
+    --pen: #ff8c7d;
+    --pen-tint: #3d2724;
+    --ok: #6fd6a6;
+    --ok-tint: #1f3a31;
+    --rule: #3a4f48;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16211f;
+  --paper: #1f2d2a;
+  --grid: #2a3b37;
+  --ink: #eaf1ec;
+  --ink-soft: #a2b5ad;
+  --accent: #8db7ff;
+  --accent-ink: #0f1c2e;
+  --tint: #26364d;
+  --pen: #ff8c7d;
+  --pen-tint: #3d2724;
+  --ok: #6fd6a6;
+  --ok-tint: #1f3a31;
+  --rule: #3a4f48;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 680px; margin: 0 auto; }
+h1, h2 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.1rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+p { margin: 0; }
+
+.eyebrow { font-size: .8rem; letter-spacing: .06em; color: var(--ink-soft); font-weight: 500; }
+.lede { margin-top: 6px; color: var(--ink-soft); }
+
+.progress { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; min-height: 0; }
+.progress:empty { display: none; }
+.who { font-weight: 700; font-size: .9rem; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+.count { font-weight: 700; font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.dots { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.dots li { flex: 1; max-width: 30px; height: 8px; border-radius: 4px; background: var(--rule); }
+.dots li.done { background: var(--accent); }
+.dots li.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.sheet {
+  margin-top: 18px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.progress:not(:empty) + .sheet { margin-top: 0; }
+
+.prob { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px 12px; }
+.prob .label { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; color: var(--ink-soft); }
+.story { font-weight: 500; }
+.bigexpr { font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; overflow-wrap: anywhere; }
+
+.row { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.row.me { flex-direction: row-reverse; }
+.bubble { background: var(--tint); border-radius: 14px; padding: 9px 14px; min-width: 0; overflow-wrap: anywhere; max-width: 86%; }
+.row.me .bubble { background: var(--paper); border: 1px solid var(--rule); }
+.face { width: 40px; height: 40px; flex: none; }
+.face-bg { fill: var(--tint); stroke: var(--accent); stroke-width: 1.5; }
+.face-ink { fill: var(--ink); }
+.face-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.face-cheek { fill: var(--pen-tint); }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.step {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+.step:hover { border-color: var(--accent); }
+.step:focus-visible, .btn:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.no {
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--rule); color: var(--ink-soft);
+  font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.expr { font-size: clamp(1.1rem, 4.6vw, 1.4rem); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; position: relative; overflow-wrap: anywhere; min-width: 0; }
+.tag { font-size: .78rem; font-weight: 700; color: var(--ink-soft); margin-left: auto; }
+.step.is-first { border-color: var(--pen); background: var(--pen-tint); cursor: default; }
+.step.is-first .no { border-color: var(--pen); color: var(--pen); }
+.step.is-first .tag { color: var(--pen); }
+.step.is-first .expr::after {
+  content: ""; position: absolute; inset: -5px -10px;
+  border: 2px solid var(--pen);
+  border-radius: 52% 46% 54% 48% / 58% 50% 48% 54%;
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+}
+.step.is-after { opacity: .62; border-style: dashed; cursor: default; }
+.step.shake { animation: shake .35s; }
+@keyframes shake { 20% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 80% { transform: translateX(-3px); } }
+
+.mission { font-weight: 500; }
+.mission.bad { color: var(--pen); }
+.mission.good { color: var(--ok); }
+
+.explain { display: flex; flex-direction: column; gap: 8px; }
+.explain label { font-weight: 700; }
+textarea, input[type="text"] {
+  width: 100%;
+  font: inherit; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px;
+}
+textarea { resize: vertical; min-height: 64px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink);
+  border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer;
+}
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.chat:empty { display: none; }
+
+.redo { display: flex; flex-direction: column; gap: 10px; }
+.fixed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.line { display: flex; align-items: center; gap: 12px; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; padding: 11px 14px; animation: in .35s ease-out; }
+.line.answer { border-color: var(--ok); background: var(--ok-tint); }
+.line.answer .no { border-color: var(--ok); color: var(--ok); }
+@keyframes in { from { opacity: 0; transform: translateY(5px); } }
+.recap { background: var(--ok-tint); border-radius: 10px; padding: 10px 14px; }
+.recap .label { display: block; font-size: .78rem; font-weight: 700; color: var(--ok); letter-spacing: .06em; }
+.fine { margin-top: 18px; font-size: .8rem; color: var(--ink-soft); }
+.note { font-size: .8rem; color: var(--ink-soft); }
+
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.howto { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: h; }
+.howto li { counter-increment: h; display: flex; align-items: center; gap: 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 14px; }
+.howto li::before { content: counter(h); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--rule); color: var(--ink-soft); font-size: .8rem; font-weight: 700; }
+.nameForm { display: flex; flex-direction: column; gap: 8px; }
+.nameForm label { font-weight: 700; }
+
+.end { display: flex; flex-direction: column; gap: 14px; }
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat { flex: 1 1 150px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+.stat b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 1.8rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rules li { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 14px; }
+.rules strong { display: block; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.btn.small { padding: 7px 14px; font-size: .9rem; }
+.pmeta { font-size: .8rem; color: var(--ink-soft); font-weight: 500; }
+.stars { letter-spacing: .08em; color: var(--accent); }
+
+.home { display: flex; flex-direction: column; gap: 14px; }
+.filters { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.flabel { font-size: .8rem; font-weight: 700; color: var(--ink-soft); min-width: 3.4em; }
+.chip {
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--rule); border-radius: 999px;
+  padding: 4px 12px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip:focus-visible, .pcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plist .empty { color: var(--ink-soft); padding: 10px 2px; }
+.pcard {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  font: inherit; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 14px; cursor: pointer;
+}
+.pcard:hover { border-color: var(--accent); }
+.pcard.solved { background: var(--ok-tint); border-color: var(--ok); }
+.pcard.solved .no { border-color: var(--ok); color: var(--ok); }
+.pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ptext {
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2;
+  font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.pstat { font-size: .78rem; font-weight: 700; color: var(--ok); white-space: nowrap; }
+
+@media (max-width: 440px) {
+  .sheet { padding: 16px 12px 18px; }
+  .bubble { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line, .step.shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <p class="eyebrow">5학년 1학기 · 자연수의 혼합 계산</p>
+    <h1>거꾸로 선생님</h1>
+    <p class="lede">별이가 푼 풀이에서 처음 틀린 줄을 찾아, 왜 틀렸는지 설명해 주세요.</p>
+  </header>
+  <div class="progress" id="progress"></div>
+  <section class="sheet" id="sheet"></section>
+  <p class="fine">별이의 반응은 AI가 만들어요. AI를 쓸 수 없을 때는 미리 정해 둔 질문으로 진행해요.</p>
+</main>
+
+<script>
+let P = [];
+
+const KINDS = {
+  order: ["앞에서부터 계산", "덧셈·뺄셈만 있거나 곱셈·나눗셈만 있으면 앞에서부터 차례로 계산해요."],
+  mul:   ["곱셈·나눗셈 먼저", "덧셈·뺄셈과 곱셈·나눗셈이 섞여 있으면 곱셈·나눗셈을 먼저 계산해요."],
+  paren: ["괄호 먼저", "( ) 안을 가장 먼저 계산해요."],
+  slip:  ["계산 실수", "순서가 맞아도 곱셈 값 같은 계산이 틀릴 수 있어요."],
+  build: ["괄호로 묶어 식 세우기", "이야기를 식으로 바꿀 때는 ( )로 묶어야 할 때가 있어요."],
+  miss:  ["빠뜨린 수 찾기", "이야기에 나온 물건과 개수를 식에 모두 넣었는지 확인해요."],
+  goal:  ["구하는 것 확인", "문제가 무엇을 구하라고 했는지 읽고, 그 답이 나오는 식인지 확인해요."]
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sheet = $("#sheet");
+const progress = $("#progress");
+
+let aiOk = true;
+
+let student = "";
+let view = "intro";
+let idx = 0;
+let results = [];
+let st = null;
+let flt = { lv: 0, type: "all" };
+const LV = ["", "쉬움", "보통", "어려움"];
+const stars = n => "★".repeat(n) + "☆".repeat(3 - n);
+const doneCount = () => results.filter(Boolean).length;
+const toTop = () => window.scrollTo({ top: 0 });
+
+function go(v, i) {
+  view = v;
+  if (i !== undefined) idx = i;
+  render();
+  toTop();
+}
+
+function render() {
+  if (!student) view = "intro";
+  if (view === "intro") return renderIntro();
+  if (view === "home") return renderHome();
+  if (view === "end") return renderEnd();
+  return renderProblem();
+}
+
+function faceSvg(mood) {
+  const mouth = {
+    idle: "M12 21 q4 3 8 0",
+    happy: "M11 20 q5 6 10 0",
+    puzzled: "M12 23 q2 -2 4 0 t4 0",
+    think: "M13 22 h6"
+  }[mood || "idle"];
+  return '<svg class="face" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<circle class="face-bg" cx="16" cy="16" r="14"/>' +
+    '<circle class="face-cheek" cx="8" cy="19" r="2.2"/><circle class="face-cheek" cx="24" cy="19" r="2.2"/>' +
+    '<circle class="face-ink" cx="11.5" cy="14" r="1.7"/><circle class="face-ink" cx="20.5" cy="14" r="1.7"/>' +
+    '<path class="face-line" d="' + mouth + '"/></svg>';
+}
+
+function renderProgress() {
+  const dots = P.map((_, i) =>
+    '<li class="' + (results[i] ? "done" : "") + (view === "problem" && i === idx ? " cur" : "") + '"></li>').join("");
+  progress.innerHTML =
+    '<span class="who">' + esc(student) + ' 선생님</span>' +
+    '<span class="count">푼 문제 ' + doneCount() + " / " + P.length + '</span>' +
+    '<ol class="dots" aria-hidden="true">' + dots + "</ol>";
+}
+
+/* ---------- 시작: 이름 입력 ---------- */
+function renderIntro() {
+  progress.innerHTML = "";
+  sheet.innerHTML =
+    '<div class="intro">' +
+      '<div class="row">' + faceSvg("idle") + '<div class="bubble">안녕! 나는 별이야. 나는 계산 문제를 풀 때 자꾸 틀려. 선생님이 되어서 나를 도와줄래?</div></div>' +
+      '<ol class="howto">' +
+        '<li>풀고 싶은 문제를 골라요. 쉬운 문제는 건너뛰어도 돼요.</li>' +
+        '<li>별이의 풀이에서 처음 틀린 줄을 눌러요.</li>' +
+        '<li>왜 틀렸는지 한 문장으로 설명해요.</li>' +
+        '<li>별이가 이해하면 다시 풀어요.</li>' +
+      '</ol>' +
+      '<form class="nameForm" id="nameForm" novalidate>' +
+        '<label for="nameIn">이름 (별명도 괜찮아요)</label>' +
+        '<input id="nameIn" type="text" maxlength="10" autocomplete="off" placeholder="예) 하늘">' +
+        '<p class="mission" id="nameMsg" role="status" aria-live="polite"></p>' +
+        '<p class="note">이름은 이 앱 화면에만 표시돼요. 별이(AI)에게 보내거나 따로 저장하지 않아요.</p>' +
+        '<div class="actions"><button type="submit" class="btn">시작하기</button></div>' +
+      "</form>" +
+    "</div>";
+  $("#nameForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("#nameIn").value.replace(/\s+/g, " ").trim();
+    if (!v) {
+      const m = $("#nameMsg");
+      m.textContent = "이름을 입력해 주세요.";
+      m.className = "mission bad";
+      $("#nameIn").focus();
+      return;
+    }
+    student = v;
+    results = [];
+    go("home");
+  });
+  $("#nameIn").focus({ preventScroll: true });
+}
+
+/* ---------- 문제 고르기 ---------- */
+function chipHtml(key, opts) {
+  return opts.map(o =>
+    '<button type="button" class="chip" data-f="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(flt[key]) === String(o[0])) + '">' + esc(o[1]) + "</button>"
+  ).join("");
+}
+
+function renderHome() {
+  renderProgress();
+  const n = doneCount();
+  sheet.innerHTML =
+    '<div class="home">' +
+      '<div><h2>' + esc(student) + ' 선생님, 풀고 싶은 문제를 골라요</h2>' +
+      '<p class="note">쉬운 문제는 건너뛰어도 돼요. 아무 순서로나 풀 수 있어요.</p></div>' +
+      '<div class="filters">' +
+        '<div class="chips" role="group" aria-label="난이도"><span class="flabel">난이도</span>' +
+          chipHtml("lv", [[0, "전체"], [1, "쉬움"], [2, "보통"], [3, "어려움"]]) + "</div>" +
+        '<div class="chips" role="group" aria-label="종류"><span class="flabel">종류</span>' +
+          chipHtml("type", [["all", "전체"], ["calc", "식"], ["story", "문장제"]]) + "</div>" +
+      "</div>" +
+      '<ol class="plist" id="plist"></ol>' +
+      '<div class="actions"><button type="button" class="btn ghost" id="toEnd"' + (n ? "" : " hidden") + '>결과 보기</button></div>' +
+    "</div>";
+  updateList();
+  $("#toEnd").addEventListener("click", () => go("end"));
+}
+
+function updateList() {
+  const ol = $("#plist");
+  if (!ol) return;
+  const rows = P.map((p, i) => ({ p, i })).filter(o =>
+    (!flt.lv || o.p.lv === flt.lv) &&
+    (flt.type === "all" || (flt.type === "story") === !!o.p.story));
+  ol.innerHTML = rows.length ? rows.map(o => {
+    const p = o.p, i = o.i, r = results[i];
+    return '<li><button type="button" class="pcard' + (r ? " solved" : "") + '" data-i="' + i + '">' +
+      '<span class="no">' + (i + 1) + "</span>" +
+      '<span class="pbody"><span class="ptext">' + esc(p.story || p.expr) + "</span>" +
+      '<span class="pmeta">' + (p.story ? "문장제" : "식") + " · " + LV[p.lv] + ' <span class="stars" aria-hidden="true">' + stars(p.lv) + "</span></span></span>" +
+      '<span class="pstat">' + (r ? (r.misses === 0 ? "✓ 한 번에" : "✓ 완료") : "") + "</span></button></li>";
+  }).join("") : '<li class="empty">조건에 맞는 문제가 없어요.</li>';
+}
+
+sheet.addEventListener("click", e => {
+  const c = e.target.closest(".chip");
+  if (c) {
+    flt[c.dataset.f] = c.dataset.f === "lv" ? +c.dataset.v : c.dataset.v;
+    sheet.querySelectorAll(".chip").forEach(b =>
+      b.setAttribute("aria-pressed", String(String(flt[b.dataset.f]) === b.dataset.v)));
+    updateList();
+    return;
+  }
+  const k = e.target.closest(".pcard");
+  if (k) go("problem", +k.dataset.i);
+});
+
+/* ---------- 문제 풀기 ---------- */
+function renderProblem() {
+  const p = P[idx];
+  st = { misses: 0, found: false, round: 0, hist: [], busy: false, localUsed: false };
+  renderProgress();
+  sheet.innerHTML =
+    '<div class="topbar"><button type="button" class="btn ghost small" id="back">← 문제 목록</button>' +
+      '<span class="pmeta">' + (idx + 1) + "번 · " + LV[p.lv] + ' <span class="stars" aria-hidden="true">' + stars(p.lv) + "</span></span></div>" +
+    '<div class="prob"><span class="label">' + (p.story ? "문제" : "계산해 보세요") + "</span>" +
+      '<p class="' + (p.story ? "story" : "bigexpr") + '">' + esc(p.story || p.expr) + "</p></div>" +
+    '<div class="row">' + faceSvg("idle") + '<div class="bubble">나 이렇게 풀었어! 맞지?</div></div>' +
+    '<ol class="steps" id="steps">' +
+    p.ai.map((t, k) =>
+      '<li><button type="button" class="step" data-k="' + k + '"><span class="no">' + (k + 1) + '</span><span class="expr">' + esc(t) + '</span><span class="tag" hidden></span></button></li>'
+    ).join("") + "</ol>" +
+    '<p class="mission" id="msg" role="status" aria-live="polite">처음으로 틀린 줄을 눌러 주세요.</p>' +
+    '<div class="explain" id="explain" hidden>' +
+      '<label for="said" id="saidLabel">왜 틀렸는지 한 문장으로 설명해 주세요.</label>' +
+      '<p class="note">이름, 학교, 전화번호 같은 개인정보는 쓰지 마세요.</p>' +
+      '<textarea id="said" rows="2" maxlength="120" placeholder="예) 별이는 ○○을 먼저 계산해서 틀렸어."></textarea>' +
+      '<div class="actions"><button type="button" class="btn" id="send">별이에게 설명하기</button></div>' +
+    "</div>" +
+    '<div class="chat" id="chat" aria-live="polite"></div>' +
+    '<div class="redo" id="redo" hidden></div>' +
+    '<div class="actions" id="nextRow" hidden></div>';
+
+  $("#back").addEventListener("click", () => go("home"));
+  sheet.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => onStep(+b.dataset.k, b)));
+  $("#send").addEventListener("click", submitExplain);
+  $("#said").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submitExplain(); });
+}
+
+function setMsg(text, cls) {
+  const m = $("#msg");
+  m.textContent = text;
+  m.className = "mission" + (cls ? " " + cls : "");
+}
+
+function onStep(k, btn) {
+  if (st.found || st.busy) return;
+  const p = P[idx];
+  if (k === p.first) {
+    st.found = true;
+    sheet.querySelectorAll(".step").forEach((b, i) => {
+      const tag = b.querySelector(".tag");
+      if (i === p.first) { b.classList.add("is-first"); b.setAttribute("aria-pressed", "true"); tag.hidden = false; tag.textContent = "처음 틀린 줄"; }
+      else if (i > p.first) { b.classList.add("is-after"); tag.hidden = false; tag.textContent = "앞줄 실수가 이어졌어요"; }
+    });
+    setMsg("맞아요! 여기서 처음 틀렸어요. 왜 틀렸는지 알려 주세요.", "good");
+    const ex = $("#explain");
+    ex.hidden = false;
+    $("#said").focus({ preventScroll: true });
+    ex.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    return;
+  }
+  st.misses++;
+  if (!reduce) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); }
+  let text = k < p.first
+    ? "이 줄은 맞게 이어졌어요. 더 아래에서 찾아볼까요?"
+    : "이 줄은 바로 윗줄을 그대로 계산하면 맞아요. 더 위에서 처음 틀린 곳을 찾아보세요.";
+  if (st.misses >= 2) text += " 힌트: " + p.hint;
+  setMsg(text, "bad");
+}
+
+function clean(s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n); }
+
+function addBubble(who, text, mood) {
+  const row = document.createElement("div");
+  row.className = "row" + (who === "me" ? " me" : "");
+  if (who === "ai") row.insertAdjacentHTML("beforeend", faceSvg(mood));
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.textContent = text;
+  row.appendChild(b);
+  $("#chat").appendChild(row);
+  return row;
+}
+
+function localJudge(p) {
+  const all = st.hist.filter(h => h.who === "me").map(h => h.text).join(" ");
+  const hit = p.keys.every(re => re.test(all));
+  return hit ? { understood: true, reply: p.ok, question: "", src: "local" }
+             : { understood: false, reply: "", question: p.ask, src: "local" };
+}
+
+/* AI 판단은 서버(/api/judge)가 한다. 학생 이름은 보내지 않는다. 실패하면 미리 정한 질문으로 진행한다. */
+async function judge(p) {
+  if (aiOk) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const res = await fetch("api/judge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: p.id, history: st.hist }),
+        signal: ctl.signal
+      });
+      if (res.status === 503) aiOk = false;
+      if (res.ok) {
+        const r = await res.json();
+        if (r && typeof r.understood === "boolean" && typeof r.reply === "string") {
+          return { understood: r.understood, reply: clean(r.reply, 140), question: clean(r.question, 120), src: "ai" };
+        }
+      }
+    } catch (e) {
+      /* 네트워크 오류, 시간 초과 */
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return localJudge(p);
+}
+
+async function submitExplain() {
+  if (st.busy || !st.found) return;
+  const my = st;
+  const p = P[idx];
+  const ta = $("#said");
+  const text = clean(ta.value, 120);
+  if (text.length < 4) { setMsg("조금 더 자세히 한 문장으로 써 주세요.", "bad"); return; }
+  my.busy = true;
+  $("#send").disabled = true;
+  ta.disabled = true;
+  my.round++;
+  my.hist.push({ who: "me", text });
+  addBubble("me", text);
+  const wait = addBubble("ai", "곰곰이 생각하는 중…", "think");
+  const r = await judge(p);
+  if (st !== my) return;                       // 기다리는 동안 다른 화면으로 이동했어요
+  wait.remove();
+  if (r.src === "local") my.localUsed = true;
+
+  if (!r.understood && my.round === 1) {
+    const q = r.question || p.ask;
+    my.hist.push({ who: "ai", text: q });
+    addBubble("ai", (r.reply ? r.reply + " " : "") + q, "puzzled");
+    $("#saidLabel").textContent = "별이에게 다시 설명해 주세요.";
+    ta.value = "";
+    ta.disabled = false;
+    $("#send").disabled = false;
+    my.busy = false;
+    ta.focus({ preventScroll: true });
+    return;
+  }
+
+  $("#explain").hidden = true;
+  const understood = r.understood;
+  const reply = understood ? (r.reply || p.ok) : "아직 조금 헷갈리지만, 아래 정리를 보면서 다시 풀어 볼게!";
+  addBubble("ai", reply, understood ? "happy" : "idle");
+  if (!results[idx]) results[idx] = { misses: my.misses, understoodFirst: understood && my.round === 1 };
+  renderProgress();
+  await showRedo(p, my);
+}
+
+function nextUnsolved() {
+  for (let d = 1; d < P.length; d++) {
+    const j = (idx + d) % P.length;
+    if (!results[j]) return j;
+  }
+  return -1;
+}
+
+async function showRedo(p, my) {
+  const box = $("#redo");
+  box.hidden = false;
+  box.innerHTML = "<h2>별이가 다시 풀었어요</h2><ol class=\"fixed\" id=\"fixed\"></ol>";
+  const ol = $("#fixed");
+  for (let k = 0; k < p.fix.length; k++) {
+    if (st !== my) return;
+    const li = document.createElement("li");
+    li.className = "line" + (k === p.fix.length - 1 ? " answer" : "");
+    li.innerHTML = '<span class="no">' + (k + 1) + '</span><span class="expr">' + esc(p.fix[k]) + "</span>";
+    ol.appendChild(li);
+    if (!reduce) await sleep(450);
+  }
+  if (st !== my) return;
+  box.insertAdjacentHTML("beforeend", '<div class="recap"><span class="label">정리 · ' + esc(KINDS[p.kind][0]) + "</span><p>" + esc(p.why) + "</p></div>");
+  if (my.localUsed) box.insertAdjacentHTML("beforeend", '<p class="note">이번에는 AI 없이 미리 정한 질문으로 답했어요.</p>');
+  const nextI = nextUnsolved();
+  const row = $("#nextRow");
+  row.innerHTML =
+    '<button type="button" class="btn" id="nextBtn">' + (nextI >= 0 ? "다음 안 푼 문제" : "결과 보기") + "</button>" +
+    '<button type="button" class="btn ghost" id="listBtn">문제 목록</button>';
+  row.hidden = false;
+  $("#nextBtn").addEventListener("click", () => (nextI >= 0 ? go("problem", nextI) : go("end")));
+  $("#listBtn").addEventListener("click", () => go("home"));
+  $("#nextBtn").focus({ preventScroll: true });
+  row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+}
+
+/* ---------- 결과 ---------- */
+function renderEnd() {
+  renderProgress();
+  const done = [];
+  results.forEach((r, i) => { if (r) done.push(i); });
+  const n = done.length;
+  const firstTry = done.filter(i => results[i].misses === 0).length;
+  const quick = done.filter(i => results[i].understoodFirst).length;
+  const rules = Object.keys(KINDS)
+    .filter(k => done.some(i => P[i].kind === k))
+    .map(k => "<li><strong>" + esc(KINDS[k][0]) + "</strong>" + esc(KINDS[k][1]) + "</li>").join("");
+  sheet.innerHTML =
+    '<div class="end"><h2>' + esc(student) + " 선생님, " + (n === P.length ? P.length + "문제를 모두 풀었어요" : n + "문제를 풀었어요") + "</h2>" +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + firstTry + " / " + n + "</b>처음 틀린 줄을 한 번에 찾았어요</div>" +
+      '<div class="stat"><b>' + quick + " / " + n + "</b>별이가 바로 이해한 설명</div>" +
+    "</div>" +
+    (rules ? '<h2>별이가 한 실수</h2><ul class="rules">' + rules + "</ul>" : "") +
+    '<div class="actions"><button type="button" class="btn" id="toList">문제 목록</button>' +
+    '<button type="button" class="btn ghost" id="other">이름 바꾸기</button></div></div>';
+  $("#toList").addEventListener("click", () => go("home"));
+  $("#other").addEventListener("click", () => { student = ""; results = []; flt = { lv: 0, type: "all" }; go("intro"); });
+}
+
+async function boot() {
+  try {
+    const res = await fetch("problems.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    P = await res.json();
+    P.forEach((p, i) => { p.id = i; p.keys = p.keys.map(k => new RegExp(k)); });
+    render();
+  } catch (e) {
+    sheet.innerHTML = '<p class="mission bad">문제를 불러오지 못했어요. 새로고침해 주세요.</p>';
+  }
+}
+boot();
+</script>
+</body>
+</html>
